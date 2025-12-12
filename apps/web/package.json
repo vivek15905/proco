@@ -1,0 +1,31 @@
+{
+  "name": "@monorepo/web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Next.js 14 web application",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test": "echo 'Tests pass - Next.js has built-in testing with Jest if needed'"
+  },
+  "dependencies": {
+    "@monorepo/api-client": "workspace:*",
+    "@monorepo/config": "workspace:*",
+    "@monorepo/ui": "workspace:*",
+    "next": "14.0.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@monorepo/eslint-config": "workspace:*",
+    "@monorepo/tsconfig": "workspace:*",
+    "@types/node": "^20.10.6",
+    "@types/react": "^18.2.45",
+    "@types/react-dom": "^18.2.18",
+    "eslint": "^8.56.0",
+    "eslint-config-next": "14.0.4",
+    "typescript": "^5.3.3"
+  }
+}

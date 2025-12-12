@@ -1,0 +1,92 @@
+version: '3.9'
+
+services:
+  # PostgreSQL Primary Database
+  postgres-primary:
+    image: postgres:16-alpine
+    container_name: monorepo-postgres-primary
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: monorepo_db
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres-primary-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PostgreSQL Read Replica
+  postgres-replica:
+    image: postgres:16-alpine
+    container_name: monorepo-postgres-replica
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: monorepo_db
+    ports:
+      - '5433:5432'
+    volumes:
+      - postgres-replica-data:/var/lib/postgresql/data
+    depends_on:
+      postgres-primary:
+        condition: service_healthy
+
+  # Redis Node 1
+  redis-node-1:
+    image: redis:7-alpine
+    container_name: monorepo-redis-1
+    command: redis-server --port 6379 --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis-node-1-data:/data
+
+  # Redis Node 2
+  redis-node-2:
+    image: redis:7-alpine
+    container_name: monorepo-redis-2
+    command: redis-server --port 6380 --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes
+    ports:
+      - '6380:6380'
+    volumes:
+      - redis-node-2-data:/data
+
+  # Redis Node 3
+  redis-node-3:
+    image: redis:7-alpine
+    container_name: monorepo-redis-3
+    command: redis-server --port 6381 --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes
+    ports:
+      - '6381:6381'
+    volumes:
+      - redis-node-3-data:/data
+
+  # LocalStack (AWS S3 Emulator)
+  localstack:
+    image: localstack/localstack:latest
+    container_name: monorepo-localstack
+    environment:
+      SERVICES: s3
+      DEBUG: 1
+      DATA_DIR: /tmp/localstack/data
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+    ports:
+      - '4566:4566'
+      - '4571:4571'
+    volumes:
+      - localstack-data:/tmp/localstack
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  postgres-primary-data:
+  postgres-replica-data:
+  redis-node-1-data:
+  redis-node-2-data:
+  redis-node-3-data:
+  localstack-data:
